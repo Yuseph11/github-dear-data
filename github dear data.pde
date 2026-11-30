@@ -79,3 +79,28 @@ void drawTimeDot(float cx, float cy, float radius) {
   fill(255);
   ellipse(dotX, dotY, 8, 8);
 }
+// Code for the energy bars
+int energy = int(EnergyLevels);
+
+for (int bar = 0; bar < 5; bar++) {
+  boolean active = bar < energy;
+
+  fill(active ? color(54, 186, 255) : color(120, 128, 150)); // Bar will be blue if (?) not then grey
+  float barHeight = active ? 6 + (bar % 5) * 5 : 6;
+  rect(x - 21 + bar * 9, y + 10, 6, barHeight, 1);
+}
+ }
+    fill(moodColour());
+    textSize(20);                         // Colour-coded mood arrow.
+    String arrow = moodChange() > 0 ? "↑" : (moodChange() < 0 ? "↓" : "="); // Direction.
+    text(arrow, 27, -8);                  // Arrow to right of record.
+    fill(interaction.equals("Positive") ? color(29, 203, 120) : interaction.equals("Negative") ? color(234, 33, 40) : color(120, 128, 150)); // Social colour.
+    textSize(13);
+    text(socialSymbol(), -28, 4);         // Social sign to left.
+    textAlign(LEFT, BASELINE);            // Restore default text alignment.
+    popMatrix();                          // Restore original coordinate system.
+  
+   boolean isHovered() {                   // True if mouse is within this record's tile.
+    return mouseX >= x - 51 && mouseX <= x + 51 && mouseY >= y - 32 && mouseY <= y + 32; // Hit test.
+  }
+  
