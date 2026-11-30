@@ -43,12 +43,12 @@ void display() {
   rect(x - 50, y - 50, 100, 70,10); // Draw the rectangle for the day
   drawClock(x, y - 15, 22);
 }
-
+// Code for drawing the clock 
 void drawClock(float cx, float cy, float radius) {
   noStroke();
   fill(34, 40, 74);
   ellipse(cx, cy, radius * 2, radius * 2);
-
+// The outer circle of the clock
   noFill();
   stroke(dayColor());
   strokeWeight(6);
