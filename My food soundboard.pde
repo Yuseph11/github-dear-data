@@ -21,7 +21,7 @@ void setup() {
     records = new FoodDay[data.getRowCount()];
     for (int i = 0; i < data.getRowCount(); i++)    
   }
- 
+}
   void draw() {
     background(12, 29, 59); // background colour
       drawBackdrop();                         // Decorative music/stage stripes.
