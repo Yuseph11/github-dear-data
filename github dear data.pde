@@ -103,4 +103,3 @@ for (int bar = 0; bar < 5; bar++) {
    boolean isHovered() {                   // True if mouse is within this record's tile.
     return mouseX >= x - 51 && mouseX <= x + 51 && mouseY >= y - 32 && mouseY <= y + 32; // Hit test.
   }
-  
