@@ -93,5 +93,5 @@ void drawLowbar() {
   text("Keys for understanding ", 46, 895);
   textSize(13);
   fill(185, 232, 234);
-  text("Colour repsrents the Day", 200, 895);
+  text("Colour represents the Day", 200, 895);
 }
