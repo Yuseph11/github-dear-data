@@ -12,7 +12,7 @@ void settings() {
 
 void setup() {
   textFont(createFont("Arial", 32));
-  data = loadTable("Food_data.csv", "header"); // Must match your file name.
+  data = loadTable("Food data.csv", "header"); // Must match your file name.
   if (data == null) return;
   String lastDay = "";
   for (TableRow row : data.rows()) {
