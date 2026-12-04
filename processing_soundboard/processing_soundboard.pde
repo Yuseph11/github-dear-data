@@ -1,103 +1,128 @@
 Table data;
-FoodDay[] records;
-PFont ui;
-int selectedIndex = -1;               // -1 means nothing selected
+ArrayList<FoodDay> records = new ArrayList<FoodDay>();
+int selected = 0;                      // The record shown in the sidebar.
+float s = 1;                           // Scale to fit the screen.
+final int COLS = 13;                   // Records per row.
+
+void settings() {
+  s = min(1, (displayWidth - 40) / 1200.0, (displayHeight - 130) / 850.0);
+  size(int(1200 * s), int(850 * s));
+  smooth(8);
+}
 
 void setup() {
-  size(1000, 900);                    // Size of the screen.
-  smooth(8);
-  ui = createFont("Calibri", 14);     // The font.
-  textFont(ui);
-  data = loadTable("Food data.csv", "header"); // Load the data.
-  if (data == null) {
-    records = new FoodDay[0];
-  } else {
-    records = new FoodDay[data.getRowCount()];
-    for (int i = 0; i < data.getRowCount(); i++) {
-      records[i] = new FoodDay(data.getRow(i), i);
+  textFont(createFont("Arial", 32));
+  data = loadTable("Food_data.csv", "header"); // Must match your file name.
+  if (data == null) return;
+  String lastDay = "";
+  for (TableRow row : data.rows()) {
+    String d = cell(row, "Day");
+    if (!d.equals("")) lastDay = d;              // The day is on its own row.
+    if (cell(row, "Food").equals("")) continue;  // Skip day and blank rows.
+    records.add(new FoodDay(row, records.size(), lastDay));
+  }
+}
+
+// Reads a cell, ignoring extra spaces in the CSV headings.
+String cell(TableRow row, String name) {
+  for (int i = 0; i < data.getColumnCount(); i++) {
+    if (trim(data.getColumnTitle(i)).equalsIgnoreCase(name)) {
+      String v = row.getString(i);
+      return v == null ? "" : trim(v);
     }
   }
+  return "";
 }
 
 void draw() {
-  background(12, 29, 59);             // Background colour.
-  drawBackdrop();
+  scale(s);
+  background(26, 32, 62);
   drawTitle();
-  drawGrids();
+  drawGrid();
   drawSidebar();
-  drawLowbar();
+  drawKey();
 }
 
-void mousePressed() {                 // Select the clicked record.
-  for (int i = 0; i < records.length; i++) {
-    if (records[i].isHovered()) selectedIndex = i;
-  }
-}
-
-void drawBackdrop() {                 // Faint equaliser stripes.
+void panel(float x, float y, float w, float h) {
   noStroke();
-  fill(29, 32, 61, 70);
-  for (int i = 0; i < 18; i++) {
-    rect(0, i * 50, width, 20);
-  }
+  fill(46, 54, 98);
+  rect(x, y, w, h, 18);
+}
+
+void label(String t, float x, float y, int sz, color c) {
+  fill(c);
+  textSize(sz);
+  textAlign(LEFT, BASELINE);
+  text(t, x, y);
 }
 
 void drawTitle() {
-  textAlign(LEFT, BASELINE);
-  fill(255);
-  textSize(40);
-  text("FOOD SOUNDBOARD", 36, 52);
-  fill(112, 139, 232);
-  textSize(15);
-  text("Each record represents the food I have eaten  •  Click on one to get further details", 38, 80);
+  label("MY FOOD SOUNDTRACK", 28, 55, 36, color(255));
+  label("Each record is one time period  •  click a record to explore", 30, 85, 15, color(200, 208, 240));
+  label("RECORDS: " + records.size(), 1010, 65, 18, color(120, 240, 180));
 }
 
-void drawGrids() {
-  noStroke();
-  fill(27, 35, 75);
-  rect(20, 100, 720, 745, 10);
-  for (int i = 0; i < records.length; i++) {
-    records[i].display();
+void drawGrid() {
+  panel(20, 105, 860, 590);
+  for (FoodDay r : records) {
+    r.display();
   }
 }
 
 void drawSidebar() {
-  noStroke();
-  fill(15, 24, 80);
-  rect(750, 100, 230, 745, 10);
-  textAlign(LEFT, TOP);
-  fill(255);
-  textSize(20);
-  text("Details", 770, 115);
-
-  if (selectedIndex < 0) {            // Nothing clicked yet.
-    textSize(15);
-    text("Click a record.", 770, 150);
+  panel(895, 105, 285, 590);
+  label("THE FOOD STORY", 915, 145, 22, color(255));
+  if (records.size() == 0) {
+    label("No data loaded.", 915, 185, 15, color(255));
     return;
   }
-
-  FoodDay sb = records[selectedIndex];
-  sb.drawClock(865, 220, 50);         // Bigger clock for the selected record.
-  fill(185, 232, 234);
-  textSize(15);
-  text("Day: " + sb.Day, 770, 310);
-  text("Food: " + sb.Food, 770, 340, 190, 100);
-  text("Time: " + sb.Time, 770, 450);
-  text("Energy Levels: " + sb.EnergyLevels, 770, 480);
-  fill(sb.moodColour());
-  String sign = sb.moodChange() > 0 ? "+" : "";
-  text("Mood Change: " + sign + sb.moodChange(), 770, 510);
+  FoodDay r = records.get(selected);
+  label("#" + (selected + 1) + "  " + r.day, 915, 180, 18, color(255));
+  r.drawRecord(1037, 270, 2.4);
+  fill(255);
+  textSize(16);
+  textAlign(LEFT, TOP);
+  text("Food: " + r.food, 915, 390, 250, 90);
+  label("Time: " + r.time, 915, 510, 16, color(255));
+  label("Energy: " + r.energy + " / 5", 915, 545, 16, color(90, 238, 152));
+  label("Use LEFT / RIGHT arrows or click", 915, 665, 12, color(190, 198, 230));
 }
 
-void drawLowbar() {
-  noStroke();
-  fill(15, 24, 80);
-  rect(0, 855, width, 45);
-  textAlign(LEFT, CENTER);
-  fill(255);
-  textSize(18);
-  text("Key", 36, 877);
-  fill(185, 232, 234);
-  textSize(13);
-  text("Ring = day  •  Dot = time  •  Bars = energy  •  Arrow = mood  •  + - ~ = interaction", 90, 877);
+void drawKey() {
+  panel(20, 710, 1160, 125);
+  label("READ THE MIXTAPE", 40, 742, 20, color(255));
+  label("OUTER RING COLOUR = DAY", 40, 770, 13, color(220));
+  String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+  for (int i = 0; i < days.length; i++) {
+    float x = 48 + i * 105;
+    noStroke();
+    fill(colourFor(days[i]));
+    ellipse(x, 805, 14, 14);
+    label(days[i], x + 12, 810, 13, color(255));
+  }
+  label("Clock hands = start time", 840, 770, 13, color(255));
+  label("Green bars = energy level out of 5", 840, 805, 13, color(255));
+}
+
+color colourFor(String d) {
+  if (d.equalsIgnoreCase("Monday")) return color(245, 40, 40);
+  if (d.equalsIgnoreCase("Tuesday")) return color(255, 140, 30);
+  if (d.equalsIgnoreCase("Wednesday")) return color(150, 70, 245);
+  if (d.equalsIgnoreCase("Thursday")) return color(0, 200, 110);
+  if (d.equalsIgnoreCase("Friday")) return color(10, 36, 245);
+  if (d.equalsIgnoreCase("Saturday")) return color(255, 90, 170);
+  if (d.equalsIgnoreCase("Sunday")) return color(60, 190, 255);
+  return color(150);
+}
+
+void mousePressed() {
+  for (FoodDay r : records) {
+    if (r.isHovered(mouseX / s, mouseY / s)) selected = r.index;
+  }
+}
+
+void keyPressed() {
+  if (records.size() == 0) return;
+  if (keyCode == RIGHT) selected = (selected + 1) % records.size();
+  if (keyCode == LEFT) selected = (selected - 1 + records.size()) % records.size();
 }
