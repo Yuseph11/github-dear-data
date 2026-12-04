@@ -1,90 +1,103 @@
 Table data;
-FoodDay [] records;
-int currentDayIndex = 0;
+FoodDay[] records;
+PFont ui;
+int selectedIndex = -1;               // -1 means nothing selected
 
 void setup() {
-  size(1000, 900); // size of the screen
-  smooth(7);
-  ui = createFont("Calibri", 14); // the font
+  size(1000, 900);                    // Size of the screen.
+  smooth(8);
+  ui = createFont("Calibri", 14);     // The font.
   textFont(ui);
-  data = loadTable("Food/data.csv", "header"); // loads the data
+  data = loadTable("Food data.csv", "header"); // Load the data.
   if (data == null) {
     records = new FoodDay[0];
   } else {
     records = new FoodDay[data.getRowCount()];
-    for (int i = 0; i < data.getRowCount(); i++)    
-  }
-}  
-  void draw() {
-    background(12, 29, 59); // background colour
-      drawBackdrop();                         // Decorative music/stage stripes.
-  drawTitle();                            // Title and short explanation.
-  drawGrids();                             // All 100 rounds visible simultaneously.
-  drawSidebar();                          // Full explanation of selected round.
-  drawLowbar();                           // A permanent decoder for the symbols.
-}
-
-void drawBackdrop() {                     // Draw subtle stripes inspired by an equaliser.
-  noStroke();                            
-  for (int i = 0; i < 18; i++) {          // Repeat a faint horizontal stripe.
-    fill(29, 32, 61, 70);                 
+    for (int i = 0; i < data.getRowCount(); i++) {
+      records[i] = new FoodDay(data.getRow(i), i);
+    }
   }
 }
 
-void drawTitle() {                        // Title and short explanation.
+void draw() {
+  background(12, 29, 59);             // Background colour.
+  drawBackdrop();
+  drawTitle();
+  drawGrids();
+  drawSidebar();
+  drawLowbar();
+}
+
+void mousePressed() {                 // Select the clicked record.
+  for (int i = 0; i < records.length; i++) {
+    if (records[i].isHovered()) selectedIndex = i;
+  }
+}
+
+void drawBackdrop() {                 // Faint equaliser stripes.
+  noStroke();
+  fill(29, 32, 61, 70);
+  for (int i = 0; i < 18; i++) {
+    rect(0, i * 50, width, 20);
+  }
+}
+
+void drawTitle() {
+  textAlign(LEFT, BASELINE);
   fill(255);
   textSize(40);
-  textAlign(LEFT, BASELINE);
-  text("FOOD SOUNDBOARD", 36, 58);
+  text("FOOD SOUNDBOARD", 36, 52);
   fill(112, 139, 232);
   textSize(15);
-  textAlign(LEFT, BASELINE);
-  text("Each record represents the food i have eaten  •  Click on one to get further details", 38, 85);
+  text("Each record represents the food I have eaten  •  Click on one to get further details", 38, 80);
 }
 
-void drawGrids() {   
-    noStroke();      
-    fill(27, 35, 75)                      
-    rect(30,100, 940, 780,10);
+void drawGrids() {
+  noStroke();
+  fill(27, 35, 75);
+  rect(20, 100, 720, 745, 10);
   for (int i = 0; i < records.length; i++) {
     records[i].display();
   }
 }
 
-void drawSidebar() {    
-  float x = 1000;
-   noStroke();                    
-   fill(15, 24, 80);
-   rect(0, 100, 300, 780,10); // Draw the sidebar background
-    fill(255);
-    textSize(20);
-    textAlign(LEFT, BASELINE);
-    {
+void drawSidebar() {
+  noStroke();
+  fill(15, 24, 80);
+  rect(750, 100, 230, 745, 10);
+  textAlign(LEFT, TOP);
+  fill(255);
+  textSize(20);
+  text("Details", 770, 115);
+
+  if (selectedIndex < 0) {            // Nothing clicked yet.
+    textSize(15);
+    text("Click a record.", 770, 150);
+    return;
   }
 
-  FoodDay sb = records[selectedIndex]; // Get the selected record 
-  sb.drawDataSymbol(x, 170, 250,3); // Draw the data symbol for the selected record at a bigger size
+  FoodDay sb = records[selectedIndex];
+  sb.drawClock(865, 220, 50);         // Bigger clock for the selected record.
   fill(185, 232, 234);
   textSize(15);
-  text("Day: " + selectedRecord.Day, 40, 110);
-    text("Food: " + selectedRecord.Food, 40, 140);
-    text("Time: " + selectedRecord.Time, 40, 170);
-    text("Energy Levels: " + selectedRecord.EnergyLevels, 40, 200);
-    text("Mood Change: " + selectedRecord.moodChange(), 40, 230);
-
-    fill(moodcolour());
-     text("Mood Change: " + (selectedRecord.moodChange() > 0 ? " + " : " - ") + selectedRecord.moodChange(), 40, 230); // display mood changes that are the same as the arrow
+  text("Day: " + sb.Day, 770, 310);
+  text("Food: " + sb.Food, 770, 340, 190, 100);
+  text("Time: " + sb.Time, 770, 450);
+  text("Energy Levels: " + sb.EnergyLevels, 770, 480);
+  fill(sb.moodColour());
+  String sign = sb.moodChange() > 0 ? "+" : "";
+  text("Mood Change: " + sign + sb.moodChange(), 770, 510);
 }
 
-void drawLowbar() {      
-  noStroke();                    
-  fill(15, 24, 80); // same as the sidebar background
-  rect(0, 880, 1000, 20); // Draw the low bar background
+void drawLowbar() {
+  noStroke();
+  fill(15, 24, 80);
+  rect(0, 855, width, 45);
+  textAlign(LEFT, CENTER);
   fill(255);
   textSize(18);
-  textAlign(CENTER, BASELINE);
-  text("Keys for understanding ", 46, 895);
-  textSize(13);
+  text("Key", 36, 877);
   fill(185, 232, 234);
-  text("Colour repsrents the Day", 200, 895);
+  textSize(13);
+  text("Ring = day  •  Dot = time  •  Bars = energy  •  Arrow = mood  •  + - ~ = interaction", 90, 877);
 }
