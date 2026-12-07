@@ -5,6 +5,7 @@ float s = 1;                           // Scale to fit the screen.
 final int COLS = 13;                   // Records per row.
 
 void settings() {
+  s = 0.65;
   s = min(1, (displayWidth - 40) / 1200.0, (displayHeight - 130) / 850.0);
   size(int(1200 * s), int(850 * s));
   smooth(8);
