@@ -57,8 +57,8 @@ void label(String t, float x, float y, int sz, color c) {
 }
 
 void drawTitle() {
-  label("MY FOOD SOUNDTRACK", 28, 55, 36, color(255));
-  label("Each record is one time period  •  click a record to explore", 30, 85, 15, color(200, 208, 240));
+  label("MY FOOD SOUNDBOARD", 28, 55, 36, color(255));
+  label("Each record represents the food i have eaten  •  click a record to explore", 30, 85, 15, color(200, 208, 240));
   label("RECORDS: " + records.size(), 1010, 65, 18, color(120, 240, 180));
 }
 
@@ -90,7 +90,7 @@ void drawSidebar() {
 
 void drawKey() {
   panel(20, 710, 1160, 125);
-  label("READ THE MIXTAPE", 40, 742, 20, color(255));
+  label("READ THE KEY", 40, 742, 20, color(255));
   label("OUTER RING COLOUR = DAY", 40, 770, 13, color(220));
   String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
   for (int i = 0; i < days.length; i++) {
