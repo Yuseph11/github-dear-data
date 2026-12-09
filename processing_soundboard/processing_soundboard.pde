@@ -13,7 +13,7 @@ void settings() {
 
 void setup() {
   textFont(createFont("Arial", 32));
-  data = loadTable("Food data.csv", "header"); // Must match your file name.
+  data = loadTable("Food data.csv", "header"); // Must match the file name.
   if (data == null) return;
   String lastDay = "";
   for (TableRow row : data.rows()) {
@@ -58,7 +58,7 @@ void label(String t, float x, float y, int sz, color c) {
 }
 
 void drawTitle() {
-  label("MY FOOD SOUNDBOARD", 28, 55, 36, color(255));
+  label("MY FOOD SOUNDBOARD", 28, 55, 36, color(255)); // Title
   label("Each record represents the food i have eaten  •  click a record to explore", 30, 85, 15, color(200, 208, 240));
   label("RECORDS: " + records.size(), 1010, 65, 18, color(120, 240, 180));
 }
@@ -92,7 +92,7 @@ void drawSidebar() {
 void drawKey() {
   panel(20, 710, 1160, 125);
   label("READ THE KEY", 40, 742, 20, color(255));
-  label("OUTER RING COLOUR = DAY", 40, 770, 13, color(220));
+  label("OUTER RING COLOUR = DAY", 40, 770, 13, color(220)); // Each day has a different colour for the outer ring of the clock.
   String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
   for (int i = 0; i < days.length; i++) {
     float x = 48 + i * 105;
@@ -106,14 +106,14 @@ void drawKey() {
 }
 
 color colourFor(String d) {
-  if (d.equalsIgnoreCase("Monday")) return color(245, 40, 40);
-  if (d.equalsIgnoreCase("Tuesday")) return color(255, 140, 30);
-  if (d.equalsIgnoreCase("Wednesday")) return color(150, 70, 245);
-  if (d.equalsIgnoreCase("Thursday")) return color(0, 200, 110);
-  if (d.equalsIgnoreCase("Friday")) return color(10, 36, 245);
-  if (d.equalsIgnoreCase("Saturday")) return color(255, 90, 170);
-  if (d.equalsIgnoreCase("Sunday")) return color(60, 190, 255);
-  return color(150);
+  if (d.equalsIgnoreCase("Monday")) return color(245, 40, 40); // Red
+  if (d.equalsIgnoreCase("Tuesday")) return color(255, 140, 30); // Orange
+  if (d.equalsIgnoreCase("Wednesday")) return color(150, 70, 245); // Purple
+  if (d.equalsIgnoreCase("Thursday")) return color(0, 200, 110); // Green
+  if (d.equalsIgnoreCase("Friday")) return color(10, 36, 245); // Blue
+  if (d.equalsIgnoreCase("Saturday")) return color(255, 90, 170); // Pink
+  if (d.equalsIgnoreCase("Sunday")) return color(60, 190, 255); // Light Blue
+  return color(150); // Grey
 }
 
 void mousePressed() {

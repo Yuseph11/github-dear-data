@@ -13,7 +13,7 @@ class FoodDay {
 
   // Returns the start time in minutes after midnight, or -1 if missing.
   int startMinutes() {
-    String[] found = match(time, "(\\d{1,2}):(\\d{2})");
+    String[] found = match(time, "(\\d{1,2}):(\\d{2})"); 
     if (found == null) return -1;
     return int(found[1]) * 60 + int(found[2]);
   }
